@@ -1,0 +1,1360 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>エセ芸術家 日光へ行く</title>
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --card: #ffffff;
+      --ink: #222222;
+      --muted: #6b7280;
+      --accent: #e11d48;
+      --accent-dark: #be123c;
+      --ok: #059669;
+      --border: #e5e2db;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      padding: 12px;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+    .app {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    header {
+      text-align: center;
+      padding: 8px 0 4px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      letter-spacing: 0.04em;
+    }
+    header p {
+      margin: 4px 0 0;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+    }
+    .hidden { display: none !important; }
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin: 10px 0 4px;
+      color: #374151;
+    }
+    input[type="text"], select {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid #d1d5db;
+      font-size: 1rem;
+      background: #fff;
+    }
+    button {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.05s ease, opacity 0.15s ease;
+    }
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); color: #fff; margin-top: 10px; }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-dark); }
+    .btn-secondary { background: #1f2937; color: #fff; margin-top: 8px; }
+    .btn-outline {
+      background: #fff;
+      color: var(--ink);
+      border: 1.5px solid #d1d5db;
+      margin-top: 8px;
+    }
+    .btn-ok { background: var(--ok); color: #fff; }
+    .btn-row { display: flex; gap: 8px; margin-top: 8px; }
+    .btn-row button { margin-top: 0; }
+    .room-badge {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      background: #1f2937;
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 12px;
+    }
+    .room-code {
+      font-size: 1.2rem;
+      font-weight: 900;
+      letter-spacing: 0.15em;
+      color: #fde047;
+    }
+    .player-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .player-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: #f9fafb;
+      border: 1px solid #eceae4;
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+    .player-left { display: flex; align-items: center; gap: 8px; }
+    .color-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 2px solid rgba(0,0,0,0.12);
+    }
+    .tag {
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: #e5e7eb;
+      color: #374151;
+    }
+    .tag-host { background: #fef3c7; color: #92400e; }
+    .tag-turn { background: #fee2e2; color: #b91c1c; }
+    .secret-box {
+      border-radius: 14px;
+      padding: 18px 14px;
+      text-align: center;
+      margin: 8px 0;
+    }
+    .secret-artist { background: #ecfdf5; border: 2px solid #10b981; }
+    .secret-fake { background: #fff1f2; border: 2px solid #e11d48; }
+    .secret-theme {
+      font-size: 1.8rem;
+      font-weight: 900;
+      margin: 6px 0;
+    }
+    .genre-pill {
+      display: inline-block;
+      padding: 3px 12px;
+      border-radius: 99px;
+      background: #1f2937;
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border: 2px solid #222;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #fff;
+      touch-action: none;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+    .turn-banner {
+      padding: 10px 12px;
+      border-radius: 10px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+      margin-bottom: 8px;
+    }
+    .turn-mine { background: #fef08a; color: #713f12; border: 1.5px solid #eab308; }
+    .turn-other { background: #f3f4f6; color: #374151; }
+    .vote-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .vote-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px;
+      background: #fff;
+      border: 2px solid #d1d5db;
+      color: var(--ink);
+    }
+    .vote-btn.selected {
+      border-color: var(--accent);
+      background: #fff1f2;
+    }
+    .result-box {
+      text-align: center;
+      padding: 12px;
+      border-radius: 12px;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+    }
+    .mini-note {
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.45;
+      margin-top: 8px;
+    }
+    .error-msg {
+      color: #b91c1c;
+      background: #fee2e2;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-top: 8px;
+    }
+    .divider {
+      border: none;
+      border-top: 1px dashed #d1d5db;
+      margin: 14px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>🎨 エセ芸術家 日光へ行く</h1>
+      <p>1人だけお題を知らないまま、みんなで一筆ずつ描く正体隠匿ゲーム</p>
+    </header>
+
+    <!-- エラー表示 -->
+    <div id="global-error" class="error-msg hidden"></div>
+
+    <!-- ① ホーム画面 -->
+    <section id="view-home" class="card">
+      <label for="input-name">ニックネーム</label>
+      <input type="text" id="input-name" placeholder="例：そえた" maxlength="10" />
+
+      <button id="btn-create-room" class="btn-primary">部屋をつくる（ホスト）</button>
+
+      <hr class="divider" />
+
+      <label for="input-room-code">4桁のルームコードで参加</label>
+      <input type="text" id="input-room-code" placeholder="例：1234" maxlength="4" inputmode="numeric" />
+      <button id="btn-join-room" class="btn-secondary">部屋にはいる</button>
+    </section>
+
+    <!-- ルーム情報バー（参加後常時表示） -->
+    <div id="room-bar" class="room-badge hidden">
+      <div>ルーム: <span id="display-room-code" class="room-code">----</span></div>
+      <div id="display-round-info">待機中</div>
+    </div>
+
+    <!-- ② ロビー画面 -->
+    <section id="view-lobby" class="card hidden">
+      <h2 style="margin:0 0 6px; font-size:1.05rem;">参加メンバー（<span id="player-count">0</span>人）</h2>
+      <div id="lobby-players" class="player-list"></div>
+
+      <div id="host-controls-lobby" class="hidden">
+        <hr class="divider" />
+        <label for="select-genre">お題ジャンル（おまかせ可）</label>
+        <select id="select-genre">
+          <option value="ALL">おまかせ（全ジャンルからランダム）</option>
+          <option value="日光">日光（ご当地）</option>
+          <option value="栃木県">栃木県（ご当地）</option>
+          <option value="動物">動物</option>
+          <option value="食べ物">食べ物</option>
+          <option value="乗り物">乗り物</option>
+          <option value="日用品・家電">日用品・家電</option>
+          <option value="スポーツ・遊び">スポーツ・遊び</option>
+          <option value="自然・場所">自然・場所</option>
+        </select>
+        <button id="btn-start-game" class="btn-primary">ゲームスタート！（3人以上推奨）</button>
+      </div>
+
+      <p id="guest-wait-lobby" class="mini-note hidden">ホストがゲームを開始するのを待っています…</p>
+      <button id="btn-leave-room" class="btn-outline">退出する</button>
+    </section>
+
+    <!-- ③ 役職・お題確認画面 -->
+    <section id="view-theme" class="card hidden">
+      <div style="text-align:center;">
+        <span class="genre-pill">ジャンル：<span id="theme-genre">---</span></span>
+      </div>
+      <div id="secret-card" class="secret-box">
+        <div id="secret-role-label" style="font-size:0.9rem; font-weight:800;"></div>
+        <div id="secret-word" class="secret-theme"></div>
+        <div id="secret-hint" class="mini-note" style="color:inherit;"></div>
+      </div>
+
+      <p class="mini-note" style="text-align:center;">
+        自分の色：<span id="my-color-dot" class="color-dot" style="display:inline-block; vertical-align:middle;"></span>
+        <strong id="my-name-in-theme"></strong>
+      </p>
+
+      <div id="host-controls-theme" class="hidden">
+        <button id="btn-go-drawing" class="btn-primary">全員確認した → お絵描き開始！</button>
+      </div>
+      <p id="guest-wait-theme" class="mini-note hidden" style="text-align:center;">
+        ホストがお絵描きを開始するのを待っています…
+      </p>
+    </section>
+
+    <!-- ④ お絵描き画面 -->
+    <section id="view-drawing" class="card hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; font-size:0.85rem;">
+        <span class="genre-pill">ジャンル：<span id="draw-genre">---</span></span>
+        <span>お題：<strong id="draw-my-theme">---</strong></span>
+      </div>
+
+      <div id="turn-banner" class="turn-banner turn-other"></div>
+
+      <div class="canvas-wrap">
+        <canvas id="draw-canvas" width="600" height="600"></canvas>
+      </div>
+
+      <!-- 自分のターン用操作 -->
+      <div id="draw-controls-mine" class="hidden">
+        <p class="mini-note" style="margin:6px 0 0; text-align:center;">
+          指を離さずに<strong>一筆だけ</strong>描いてください。気に入らなければ「やり直し」できます。
+        </p>
+        <div class="btn-row">
+          <button id="btn-undo-stroke" class="btn-outline" disabled>やり直す</button>
+          <button id="btn-submit-stroke" class="btn-ok" disabled>この線で確定！</button>
+        </div>
+      </div>
+
+      <!-- ホスト用緊急スキップ -->
+      <div id="host-controls-drawing" class="hidden" style="margin-top:8px;">
+        <button id="btn-skip-turn" class="btn-outline" style="font-size:0.85rem; padding:8px;">
+          （進行が止まった時用）現在のターンをスキップ
+        </button>
+      </div>
+
+      <div id="draw-players-strip" class="player-list" style="margin-top:10px;"></div>
+    </section>
+
+    <!-- ⑤ 投票画面 -->
+    <section id="view-voting" class="card hidden">
+      <h2 style="margin:0 0 6px; font-size:1.05rem;">完成図！エセ芸術家は誰？</h2>
+      <div class="canvas-wrap" style="margin-bottom:10px;">
+        <canvas id="vote-canvas" width="600" height="600"></canvas>
+      </div>
+      <div style="font-size:0.85rem; text-align:center; margin-bottom:6px;">
+        ジャンル：<strong id="vote-genre">---</strong> ／ 投票状況：<strong id="vote-progress">0/0</strong>
+      </div>
+      <div id="vote-list" class="vote-grid"></div>
+      <div id="host-controls-voting" class="hidden">
+        <button id="btn-reveal-result" class="btn-primary">投票を締め切って結果発表！</button>
+      </div>
+    </section>
+
+    <!-- ⑥ 結果発表画面 -->
+    <section id="view-result" class="card hidden">
+      <h2 style="margin:0 0 8px; font-size:1.15rem; text-align:center;">🎉 結果発表！</h2>
+      <div class="canvas-wrap" style="margin-bottom:10px;">
+        <canvas id="result-canvas" width="600" height="600"></canvas>
+      </div>
+      <div id="result-summary" class="result-box"></div>
+      <div id="result-votes" class="player-list" style="margin-top:8px;"></div>
+
+      <div id="host-controls-result" class="hidden">
+        <button id="btn-next-round" class="btn-primary">同じメンバーでもう一回！</button>
+        <button id="btn-back-lobby" class="btn-outline">ロビーに戻る</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- Firebase SDK (v10 modular) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth,
+      signInAnonymously,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      updateDoc,
+      collection,
+      addDoc,
+      getDocs,
+      deleteDoc,
+      onSnapshot,
+      serverTimestamp,
+      query,
+      orderBy
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // Firebase接続設定（quiz-c6e40 実値組み込み済み）
+    const firebaseConfig = {
+      apiKey: "AIzaSyCvBKFwYfP-xG_HO3pT3xBvFfqswfu2qiM",
+      authDomain: "quiz-c6e40.firebaseapp.com",
+      projectId: "quiz-c6e40",
+      storageBucket: "quiz-c6e40.firebasestorage.app",
+      messagingSenderId: "1032003567250",
+      appId: "1:1032003567250:web:52d6344fafe82756fcb04b"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // プレイヤー識別カラー（最大8人）
+    const COLORS = [
+      "#e11d48", // 赤
+      "#2563eb", // 青
+      "#16a34a", // 緑
+      "#9333ea", // 紫
+      "#ea580c", // オレンジ
+      "#0891b2", // シアン
+      "#ca8a04", // 黄土
+      "#4b5563"  // グレー
+    ];
+
+    // 内蔵お題集（全8ジャンル・合計320問）
+    const THEME_BANK = [
+      // 日光（日光市内限定・35問）
+      { genre: "日光", word: "華厳の滝" },
+      { genre: "日光", word: "見ざる言わざる聞かざる" },
+      { genre: "日光", word: "眠り猫" },
+      { genre: "日光", word: "神橋" },
+      { genre: "日光", word: "陽明門" },
+      { genre: "日光", word: "いろは坂" },
+      { genre: "日光", word: "スペーシアX（特急電車）" },
+      { genre: "日光", word: "湯波（ゆば）" },
+      { genre: "日光", word: "天然氷のかき氷" },
+      { genre: "日光", word: "竜頭の滝" },
+      { genre: "日光", word: "湯滝" },
+      { genre: "日光", word: "男体山" },
+      { genre: "日光", word: "中禅寺湖" },
+      { genre: "日光", word: "戦場ヶ原の木道" },
+      { genre: "日光", word: "日光杉並木" },
+      { genre: "日光", word: "五重塔" },
+      { genre: "日光", word: "鳴き龍" },
+      { genre: "日光", word: "鬼怒川温泉" },
+      { genre: "日光", word: "鬼怒川ライン下りの舟" },
+      { genre: "日光", word: "SL大樹（蒸気機関車）" },
+      { genre: "日光", word: "日光江戸村（侍）" },
+      { genre: "日光", word: "東武ワールドスクウェア" },
+      { genre: "日光", word: "日光羊羹" },
+      { genre: "日光", word: "揚げゆばまんじゅう" },
+      { genre: "日光", word: "ちたけそば" },
+      { genre: "日光", word: "つり橋" },
+      { genre: "日光", word: "足湯" },
+      { genre: "日光", word: "日光東照宮の三つ葉葵" },
+      { genre: "日光", word: "明智平ロープウェイ" },
+      { genre: "日光", word: "湯ノ湖" },
+      { genre: "日光", word: "霧降の滝" },
+      { genre: "日光", word: "川治温泉" },
+      { genre: "日光", word: "湯西川かまくら祭" },
+      { genre: "日光", word: "足尾銅山トロッコ" },
+      { genre: "日光", word: "ニッコウキスゲ" },
+
+      // 栃木県（日光市以外も含むご当地・25問）
+      { genre: "栃木県", word: "宇都宮餃子" },
+      { genre: "栃木県", word: "とちおとめ（いちご）" },
+      { genre: "栃木県", word: "レモン牛乳" },
+      { genre: "栃木県", word: "あしかがフラワーパーク（藤）" },
+      { genre: "栃木県", word: "大谷石（地下空間）" },
+      { genre: "栃木県", word: "益子焼（陶器）" },
+      { genre: "栃木県", word: "佐野ラーメン" },
+      { genre: "栃木県", word: "那須どうぶつ王国" },
+      { genre: "栃木県", word: "かんぴょう（夕顔）" },
+      { genre: "栃木県", word: "いちご狩り" },
+      { genre: "栃木県", word: "那須ハイランドパーク" },
+      { genre: "栃木県", word: "那須岳（茶臼岳）" },
+      { genre: "栃木県", word: "那須の牧場（ソフトクリーム）" },
+      { genre: "栃木県", word: "栃木レザー（革財布）" },
+      { genre: "栃木県", word: "もてぎ（サーキット・レーシングカー）" },
+      { genre: "栃木県", word: "宇都宮LRT（路面電車）" },
+      { genre: "栃木県", word: "真岡鐵道のSL" },
+      { genre: "栃木県", word: "蔵の街の舟（栃木市）" },
+      { genre: "栃木県", word: "しもつかれ" },
+      { genre: "栃木県", word: "ポテト入り焼きそば" },
+      { genre: "栃木県", word: "いもフライ" },
+      { genre: "栃木県", word: "とちまるくん" },
+      { genre: "栃木県", word: "カモシカ" },
+      { genre: "栃木県", word: "那須の御用邸の森" },
+      { genre: "栃木県", word: "大谷平和観音" },
+
+      // 動物（45問）
+      { genre: "動物", word: "ゾウ" },
+      { genre: "動物", word: "キリン" },
+      { genre: "動物", word: "ペンギン" },
+      { genre: "動物", word: "カメ" },
+      { genre: "動物", word: "タコ" },
+      { genre: "動物", word: "ライオン" },
+      { genre: "動物", word: "ウサギ" },
+      { genre: "動物", word: "カニ" },
+      { genre: "動物", word: "フラミンゴ" },
+      { genre: "動物", word: "クジラ" },
+      { genre: "動物", word: "犬" },
+      { genre: "動物", word: "猫" },
+      { genre: "動物", word: "パンダ" },
+      { genre: "動物", word: "コアラ" },
+      { genre: "動物", word: "カンガルー" },
+      { genre: "動物", word: "ゴリラ" },
+      { genre: "動物", word: "クマ" },
+      { genre: "動物", word: "トラ" },
+      { genre: "動物", word: "チーター" },
+      { genre: "動物", word: "シマウマ" },
+      { genre: "動物", word: "サイ" },
+      { genre: "動物", word: "カバ" },
+      { genre: "動物", word: "ワニ" },
+      { genre: "動物", word: "ヘビ" },
+      { genre: "動物", word: "カエル" },
+      { genre: "動物", word: "サメ" },
+      { genre: "動物", word: "イルカ" },
+      { genre: "動物", word: "イカ" },
+      { genre: "動物", word: "クラゲ" },
+      { genre: "動物", word: "エビ" },
+      { genre: "動物", word: "ウシ" },
+      { genre: "動物", word: "ブタ" },
+      { genre: "動物", word: "ヒツジ" },
+      { genre: "動物", word: "ウマ" },
+      { genre: "動物", word: "ニワトリ" },
+      { genre: "動物", word: "アヒル" },
+      { genre: "動物", word: "フクロウ" },
+      { genre: "動物", word: "ツル" },
+      { genre: "動物", word: "クジャク" },
+      { genre: "動物", word: "ダチョウ" },
+      { genre: "動物", word: "コウモリ" },
+      { genre: "動物", word: "リス" },
+      { genre: "動物", word: "ハリネズミ" },
+      { genre: "動物", word: "ラッコ" },
+      { genre: "動物", word: "カピバラ" },
+
+      // 食べ物（50問）
+      { genre: "食べ物", word: "ラーメン" },
+      { genre: "食べ物", word: "ハンバーガー" },
+      { genre: "食べ物", word: "おにぎり" },
+      { genre: "食べ物", word: "ソフトクリーム" },
+      { genre: "食べ物", word: "ピザ" },
+      { genre: "食べ物", word: "たこ焼き" },
+      { genre: "食べ物", word: "スイカ" },
+      { genre: "食べ物", word: "目玉焼き" },
+      { genre: "食べ物", word: "ショートケーキ" },
+      { genre: "食べ物", word: "バナナ" },
+      { genre: "食べ物", word: "お寿司" },
+      { genre: "食べ物", word: "カレーライス" },
+      { genre: "食べ物", word: "オムライス" },
+      { genre: "食べ物", word: "スパゲッティ" },
+      { genre: "食べ物", word: "うどん" },
+      { genre: "食べ物", word: "そば" },
+      { genre: "食べ物", word: "お好み焼き" },
+      { genre: "食べ物", word: "焼き鳥" },
+      { genre: "食べ物", word: "フライドポテト" },
+      { genre: "食べ物", word: "ホットドッグ" },
+      { genre: "食べ物", word: "サンドイッチ" },
+      { genre: "食べ物", word: "クロワッサン" },
+      { genre: "食べ物", word: "食パン" },
+      { genre: "食べ物", word: "メロンパン" },
+      { genre: "食べ物", word: "ドーナツ" },
+      { genre: "食べ物", word: "たい焼き" },
+      { genre: "食べ物", word: "だんご" },
+      { genre: "食べ物", word: "どら焼き" },
+      { genre: "食べ物", word: "プリン" },
+      { genre: "食べ物", word: "パフェ" },
+      { genre: "食べ物", word: "クレープ" },
+      { genre: "食べ物", word: "パンケーキ" },
+      { genre: "食べ物", word: "チョコレート" },
+      { genre: "食べ物", word: "ペロペロキャンディ" },
+      { genre: "食べ物", word: "りんご" },
+      { genre: "食べ物", word: "みかん" },
+      { genre: "食べ物", word: "ぶどう" },
+      { genre: "食べ物", word: "メロン" },
+      { genre: "食べ物", word: "パイナップル" },
+      { genre: "食べ物", word: "さくらんぼ" },
+      { genre: "食べ物", word: "もも" },
+      { genre: "食べ物", word: "トマト" },
+      { genre: "食べ物", word: "にんじん" },
+      { genre: "食べ物", word: "だいこん" },
+      { genre: "食べ物", word: "ブロッコリー" },
+      { genre: "食べ物", word: "とうもろこし" },
+      { genre: "食べ物", word: "えだまめ" },
+      { genre: "食べ物", word: "きのこ" },
+      { genre: "食べ物", word: "おでん" },
+      { genre: "食べ物", word: "エビフライ" },
+
+      // 乗り物（35問）
+      { genre: "乗り物", word: "自転車" },
+      { genre: "乗り物", word: "ロケット" },
+      { genre: "乗り物", word: "新幹線" },
+      { genre: "乗り物", word: "ヘリコプター" },
+      { genre: "乗り物", word: "パトカー" },
+      { genre: "乗り物", word: "ヨット" },
+      { genre: "乗り物", word: "観覧車" },
+      { genre: "乗り物", word: "救急車" },
+      { genre: "乗り物", word: "消防車" },
+      { genre: "乗り物", word: "バス" },
+      { genre: "乗り物", word: "タクシー" },
+      { genre: "乗り物", word: "トラック" },
+      { genre: "乗り物", word: "ダンプカー" },
+      { genre: "乗り物", word: "ショベルカー" },
+      { genre: "乗り物", word: "クレーン車" },
+      { genre: "乗り物", word: "フォークリフト" },
+      { genre: "乗り物", word: "ブルドーザー" },
+      { genre: "乗り物", word: "トラクター" },
+      { genre: "乗り物", word: "バイク" },
+      { genre: "乗り物", word: "三輪車" },
+      { genre: "乗り物", word: "キックボード" },
+      { genre: "乗り物", word: "スケートボード" },
+      { genre: "乗り物", word: "飛行機" },
+      { genre: "乗り物", word: "熱気球" },
+      { genre: "乗り物", word: "飛行船" },
+      { genre: "乗り物", word: "プロペラ機" },
+      { genre: "乗り物", word: "潜水艦" },
+      { genre: "乗り物", word: "ボート" },
+      { genre: "乗り物", word: "カヌー" },
+      { genre: "乗り物", word: "客船" },
+      { genre: "乗り物", word: "ロープウェイ" },
+      { genre: "乗り物", word: "モノレール" },
+      { genre: "乗り物", word: "路面電車" },
+      { genre: "乗り物", word: "ベビーカー" },
+      { genre: "乗り物", word: "車いす" },
+
+      // 日用品・家電（45問）
+      { genre: "日用品・家電", word: "はさみ" },
+      { genre: "日用品・家電", word: "かさ" },
+      { genre: "日用品・家電", word: "メガネ" },
+      { genre: "日用品・家電", word: "扇風機" },
+      { genre: "日用品・家電", word: "電子レンジ" },
+      { genre: "日用品・家電", word: "目覚まし時計" },
+      { genre: "日用品・家電", word: "フライパン" },
+      { genre: "日用品・家電", word: "歯ブラシ" },
+      { genre: "日用品・家電", word: "掃除機" },
+      { genre: "日用品・家電", word: "洗濯機" },
+      { genre: "日用品・家電", word: "冷蔵庫" },
+      { genre: "日用品・家電", word: "炊飯器" },
+      { genre: "日用品・家電", word: "トースター" },
+      { genre: "日用品・家電", word: "電気ケトル" },
+      { genre: "日用品・家電", word: "エアコン" },
+      { genre: "日用品・家電", word: "テレビ" },
+      { genre: "日用品・家電", word: "ドライヤー" },
+      { genre: "日用品・家電", word: "アイロン" },
+      { genre: "日用品・家電", word: "カメラ" },
+      { genre: "日用品・家電", word: "スマートフォン" },
+      { genre: "日用品・家電", word: "ノートパソコン" },
+      { genre: "日用品・家電", word: "ヘッドホン" },
+      { genre: "日用品・家電", word: "マイク" },
+      { genre: "日用品・家電", word: "電球" },
+      { genre: "日用品・家電", word: "懐中電灯" },
+      { genre: "日用品・家電", word: "えんぴつ" },
+      { genre: "日用品・家電", word: "消しゴム" },
+      { genre: "日用品・家電", word: "定規" },
+      { genre: "日用品・家電", word: "コンパス" },
+      { genre: "日用品・家電", word: "ホッチキス" },
+      { genre: "日用品・家電", word: "クリップ" },
+      { genre: "日用品・家電", word: "スプーン" },
+      { genre: "日用品・家電", word: "フォーク" },
+      { genre: "日用品・家電", word: "包丁" },
+      { genre: "日用品・家電", word: "やかん" },
+      { genre: "日用品・家電", word: "マグカップ" },
+      { genre: "日用品・家電", word: "水筒" },
+      { genre: "日用品・家電", word: "バケツ" },
+      { genre: "日用品・家電", word: "ほうき" },
+      { genre: "日用品・家電", word: "ハンガー" },
+      { genre: "日用品・家電", word: "くつした" },
+      { genre: "日用品・家電", word: "帽子" },
+      { genre: "日用品・家電", word: "ネクタイ" },
+      { genre: "日用品・家電", word: "腕時計" },
+      { genre: "日用品・家電", word: "かぎ" },
+
+      // スポーツ・遊び（40問）
+      { genre: "スポーツ・遊び", word: "ボウリング" },
+      { genre: "スポーツ・遊び", word: "雪だるま" },
+      { genre: "スポーツ・遊び", word: "サッカーボール" },
+      { genre: "スポーツ・遊び", word: "バドミントン" },
+      { genre: "スポーツ・遊び", word: "キャンプテント" },
+      { genre: "スポーツ・遊び", word: "こいのぼり" },
+      { genre: "スポーツ・遊び", word: "スキー" },
+      { genre: "スポーツ・遊び", word: "野球のバット" },
+      { genre: "スポーツ・遊び", word: "バスケットゴール" },
+      { genre: "スポーツ・遊び", word: "テニスラケット" },
+      { genre: "スポーツ・遊び", word: "卓球" },
+      { genre: "スポーツ・遊び", word: "バレーボール" },
+      { genre: "スポーツ・遊び", word: "ラグビーボール" },
+      { genre: "スポーツ・遊び", word: "ゴルフ" },
+      { genre: "スポーツ・遊び", word: "ボクシンググローブ" },
+      { genre: "スポーツ・遊び", word: "スノーボード" },
+      { genre: "スポーツ・遊び", word: "スケート靴" },
+      { genre: "スポーツ・遊び", word: "サーフィン" },
+      { genre: "スポーツ・遊び", word: "水泳ゴーグル" },
+      { genre: "スポーツ・遊び", word: "浮き輪" },
+      { genre: "スポーツ・遊び", word: "釣り竿" },
+      { genre: "スポーツ・遊び", word: "ブランコ" },
+      { genre: "スポーツ・遊び", word: "すべり台" },
+      { genre: "スポーツ・遊び", word: "シーソー" },
+      { genre: "スポーツ・遊び", word: "鉄棒" },
+      { genre: "スポーツ・遊び", word: "とび箱" },
+      { genre: "スポーツ・遊び", word: "なわとび" },
+      { genre: "スポーツ・遊び", word: "フラフープ" },
+      { genre: "スポーツ・遊び", word: "竹馬" },
+      { genre: "スポーツ・遊び", word: "けん玉" },
+      { genre: "スポーツ・遊び", word: "コマ" },
+      { genre: "スポーツ・遊び", word: "ヨーヨー" },
+      { genre: "スポーツ・遊び", word: "紙飛行機" },
+      { genre: "スポーツ・遊び", word: "凧（たこ）" },
+      { genre: "スポーツ・遊び", word: "シャボン玉" },
+      { genre: "スポーツ・遊び", word: "トランプ" },
+      { genre: "スポーツ・遊び", word: "サイコロ" },
+      { genre: "スポーツ・遊び", word: "将棋の駒" },
+      { genre: "スポーツ・遊び", word: "ボルダリング" },
+      { genre: "スポーツ・遊び", word: "焚き火" },
+
+      // 自然・場所（45問）
+      { genre: "自然・場所", word: "富士山" },
+      { genre: "自然・場所", word: "東京タワー" },
+      { genre: "自然・場所", word: "信号機" },
+      { genre: "自然・場所", word: "お城" },
+      { genre: "自然・場所", word: "サボテン" },
+      { genre: "自然・場所", word: "灯台" },
+      { genre: "自然・場所", word: "鳥居" },
+      { genre: "自然・場所", word: "太陽" },
+      { genre: "自然・場所", word: "三日月" },
+      { genre: "自然・場所", word: "流れ星" },
+      { genre: "自然・場所", word: "虹" },
+      { genre: "自然・場所", word: "雷" },
+      { genre: "自然・場所", word: "雪の結晶" },
+      { genre: "自然・場所", word: "火山" },
+      { genre: "自然・場所", word: "滝" },
+      { genre: "自然・場所", word: "砂漠" },
+      { genre: "自然・場所", word: "ヤシの木" },
+      { genre: "自然・場所", word: "島" },
+      { genre: "自然・場所", word: "ひまわり" },
+      { genre: "自然・場所", word: "チューリップ" },
+      { genre: "自然・場所", word: "桜の木" },
+      { genre: "自然・場所", word: "クリスマスツリー" },
+      { genre: "自然・場所", word: "竹" },
+      { genre: "自然・場所", word: "クローバー" },
+      { genre: "自然・場所", word: "もみじ" },
+      { genre: "自然・場所", word: "どんぐり" },
+      { genre: "自然・場所", word: "まつぼっくり" },
+      { genre: "自然・場所", word: "ピラミッド" },
+      { genre: "自然・場所", word: "エッフェル塔" },
+      { genre: "自然・場所", word: "スカイツリー" },
+      { genre: "自然・場所", word: "自由の女神" },
+      { genre: "自然・場所", word: "風車" },
+      { genre: "自然・場所", word: "ポスト" },
+      { genre: "自然・場所", word: "自動販売機" },
+      { genre: "自然・場所", word: "電話ボックス" },
+      { genre: "自然・場所", word: "踏切" },
+      { genre: "自然・場所", word: "ベンチ" },
+      { genre: "自然・場所", word: "噴水" },
+      { genre: "自然・場所", word: "トンネル" },
+      { genre: "自然・場所", word: "井戸" },
+      { genre: "自然・場所", word: "かまくら" },
+      { genre: "自然・場所", word: "学校" },
+      { genre: "自然・場所", word: "病院" },
+      { genre: "自然・場所", word: "交番" },
+      { genre: "自然・場所", word: "温泉マーク" }
+    ];
+
+    // 状態変数
+    let myUid = null;
+    let currentRoomId = null;
+    let currentRoomData = null;
+    let currentStrokes = [];
+    let currentVotes = {};
+    let unsubRoom = null;
+    let unsubStrokes = null;
+    let unsubVotes = null;
+
+    // 描画ドラフト（確定前の1筆）
+    let isDrawing = false;
+    let draftPoints = [];
+
+    const $ = (id) => document.getElementById(id);
+
+    function showError(msg) {
+      const el = $("global-error");
+      if (!msg) {
+        el.classList.add("hidden");
+        el.textContent = "";
+      } else {
+        el.textContent = msg;
+        el.classList.remove("hidden");
+      }
+    }
+
+    function showView(viewId) {
+      ["view-home", "view-lobby", "view-theme", "view-drawing", "view-voting", "view-result"].forEach((id) => {
+        $(id).classList.toggle("hidden", id !== viewId);
+      });
+      $("room-bar").classList.toggle("hidden", viewId === "view-home");
+    }
+
+    function randomRoomCode() {
+      return String(Math.floor(1000 + Math.random() * 9000));
+    }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    // 匿名認証
+    signInAnonymously(auth).catch((err) => {
+      showError("認証に失敗しました。Firebaseの「匿名認証」が有効か確認してください: " + err.message);
+    });
+    onAuthStateChanged(auth, (user) => {
+      if (user) myUid = user.uid;
+    });
+
+    // ルーム作成
+    $("btn-create-room").addEventListener("click", async () => {
+      showError("");
+      const name = $("input-name").value.trim();
+      if (!name) return showError("ニックネームを入力してください。");
+      if (!myUid) return showError("認証準備中です。1秒後にもう一度押してください。");
+
+      const btn = $("btn-create-room");
+      btn.disabled = true;
+      try {
+        let code = randomRoomCode();
+        for (let i = 0; i < 5; i++) {
+          const snap = await getDoc(doc(db, "fake_artist_rooms", code));
+          if (!snap.exists()) break;
+          code = randomRoomCode();
+        }
+
+        await setDoc(doc(db, "fake_artist_rooms", code), {
+          hostId: myUid,
+          phase: "lobby",
+          players: [{ uid: myUid, name, color: COLORS[0] }],
+          turnOrder: [],
+          currentTurnIndex: 0,
+          totalTurns: 0,
+          genre: "",
+          theme: "",
+          fakeUid: "",
+          round: 0,
+          usedThemes: [],
+          createdAt: serverTimestamp()
+        });
+
+        enterRoom(code);
+      } catch (e) {
+        showError("部屋の作成に失敗しました: " + e.message);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // ルーム参加
+    $("btn-join-room").addEventListener("click", async () => {
+      showError("");
+      const name = $("input-name").value.trim();
+      const code = $("input-room-code").value.trim();
+      if (!name) return showError("ニックネームを入力してください。");
+      if (!/^\d{4}$/.test(code)) return showError("4桁の数字のルームコードを入力してください。");
+      if (!myUid) return showError("認証準備中です。1秒後にもう一度押してください。");
+
+      const btn = $("btn-join-room");
+      btn.disabled = true;
+      try {
+        const ref = doc(db, "fake_artist_rooms", code);
+        const snap = await getDoc(ref);
+        if (!snap.exists()) return showError("そのルームコードの部屋は見つかりません。");
+
+        const data = snap.data();
+        const exists = (data.players || []).some((p) => p.uid === myUid);
+        if (!exists) {
+          if (data.phase !== "lobby") {
+            return showError("この部屋はすでにゲーム中です。ロビーに戻るまでお待ちください。");
+          }
+          if ((data.players || []).length >= COLORS.length) {
+            return showError("定員（8人）に達しています。");
+          }
+          const usedColors = new Set((data.players || []).map((p) => p.color));
+          const freeColor = COLORS.find((c) => !usedColors.has(c)) || COLORS[0];
+          const updatedPlayers = [...(data.players || []), { uid: myUid, name, color: freeColor }];
+          await updateDoc(ref, { players: updatedPlayers });
+        }
+        enterRoom(code);
+      } catch (e) {
+        showError("参加に失敗しました: " + e.message);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // ルーム購読開始
+    function enterRoom(code) {
+      cleanupSubs();
+      currentRoomId = code;
+      $("display-room-code").textContent = code;
+
+      unsubRoom = onSnapshot(doc(db, "fake_artist_rooms", code), (snap) => {
+        if (!snap.exists()) {
+          showError("部屋が削除されました。");
+          leaveRoom();
+          return;
+        }
+        currentRoomData = snap.data();
+        render();
+      }, (err) => {
+        showError("同期エラー: " + err.message);
+      });
+
+      const strokesQ = query(
+        collection(db, "fake_artist_rooms", code, "strokes"),
+        orderBy("seq", "asc")
+      );
+      unsubStrokes = onSnapshot(strokesQ, (snap) => {
+        currentStrokes = snap.docs.map((d) => d.data());
+        redrawAllCanvases();
+      });
+
+      unsubVotes = onSnapshot(collection(db, "fake_artist_rooms", code, "votes"), (snap) => {
+        const map = {};
+        snap.docs.forEach((d) => { map[d.id] = d.data().targetUid; });
+        currentVotes = map;
+        if (currentRoomData && (currentRoomData.phase === "voting" || currentRoomData.phase === "result")) {
+          renderVotingOrResult();
+        }
+      });
+    }
+
+    function cleanupSubs() {
+      if (unsubRoom) unsubRoom();
+      if (unsubStrokes) unsubStrokes();
+      if (unsubVotes) unsubVotes();
+      unsubRoom = unsubStrokes = unsubVotes = null;
+    }
+
+    function leaveRoom() {
+      cleanupSubs();
+      currentRoomId = null;
+      currentRoomData = null;
+      currentStrokes = [];
+      currentVotes = {};
+      draftPoints = [];
+      showView("view-home");
+    }
+
+    $("btn-leave-room").addEventListener("click", leaveRoom);
+
+    // ラウンド開始（ロビー & もう一回 共通）
+    async function startNewRound() {
+      if (!currentRoomData || currentRoomData.hostId !== myUid) return;
+      showError("");
+      try {
+        const players = currentRoomData.players || [];
+        if (players.length < 2) {
+          return showError("最低2人（おすすめは3人以上）必要です。");
+        }
+
+        // 過去のストロークと投票を削除
+        const oldStrokes = await getDocs(collection(db, "fake_artist_rooms", currentRoomId, "strokes"));
+        await Promise.all(oldStrokes.docs.map((d) => deleteDoc(d.ref)));
+        const oldVotes = await getDocs(collection(db, "fake_artist_rooms", currentRoomId, "votes"));
+        await Promise.all(oldVotes.docs.map((d) => deleteDoc(d.ref)));
+
+        // お題選択（既出を避ける）
+        const selectedGenre = $("select-genre").value;
+        const used = new Set(currentRoomData.usedThemes || []);
+        let pool = THEME_BANK.filter((t) => selectedGenre === "ALL" || t.genre === selectedGenre);
+        let unused = pool.filter((t) => !used.has(t.word));
+        if (unused.length === 0) {
+          unused = pool;
+          used.clear();
+        }
+        const chosen = unused[Math.floor(Math.random() * unused.length)];
+        used.add(chosen.word);
+
+        // ターン順（全員2周）とエセ芸術家をランダム決定
+        const order = shuffle(players.map((p) => p.uid));
+        const fakeUid = order[Math.floor(Math.random() * order.length)];
+
+        await updateDoc(doc(db, "fake_artist_rooms", currentRoomId), {
+          phase: "theme",
+          turnOrder: order,
+          currentTurnIndex: 0,
+          totalTurns: order.length * 2,
+          genre: chosen.genre,
+          theme: chosen.word,
+          fakeUid,
+          round: (currentRoomData.round || 0) + 1,
+          usedThemes: Array.from(used)
+        });
+      } catch (e) {
+        showError("開始に失敗しました: " + e.message);
+      }
+    }
+
+    $("btn-start-game").addEventListener("click", async () => {
+      $("btn-start-game").disabled = true;
+      try { await startNewRound(); } finally { $("btn-start-game").disabled = false; }
+    });
+
+    $("btn-next-round").addEventListener("click", async () => {
+      $("btn-next-round").disabled = true;
+      try { await startNewRound(); } finally { $("btn-next-round").disabled = false; }
+    });
+
+    $("btn-back-lobby").addEventListener("click", async () => {
+      if (!currentRoomData || currentRoomData.hostId !== myUid) return;
+      await updateDoc(doc(db, "fake_artist_rooms", currentRoomId), { phase: "lobby" });
+    });
+
+    $("btn-go-drawing").addEventListener("click", async () => {
+      if (!currentRoomData || currentRoomData.hostId !== myUid) return;
+      await updateDoc(doc(db, "fake_artist_rooms", currentRoomId), { phase: "drawing" });
+    });
+
+    // ターンスキップ（ホスト用）
+    $("btn-skip-turn").addEventListener("click", async () => {
+      if (!currentRoomData || currentRoomData.hostId !== myUid) return;
+      const nextIdx = currentRoomData.currentTurnIndex + 1;
+      if (nextIdx >= currentRoomData.totalTurns) {
+        await updateDoc(doc(db, "fake_artist_rooms", currentRoomId), { phase: "voting" });
+      } else {
+        await updateDoc(doc(db, "fake_artist_rooms", currentRoomId), { currentTurnIndex: nextIdx });
+      }
+    });
+
+    $("btn-reveal-result").addEventListener("click", async () => {
+      if (!currentRoomData || currentRoomData.hostId !== myUid) return;
+      await updateDoc(doc(db, "fake_artist_rooms", currentRoomId), { phase: "result" });
+    });
+
+    // 画面全体レンダリング
+    function render() {
+      const d = currentRoomData;
+      if (!d) return;
+      const isHost = d.hostId === myUid;
+      const players = d.players || [];
+      const me = players.find((p) => p.uid === myUid);
+
+      if (d.phase === "lobby") {
+        $("display-round-info").textContent = "ロビー待機中";
+        showView("view-lobby");
+        $("player-count").textContent = players.length;
+        $("lobby-players").innerHTML = players.map((p) => `
+          <div class="player-item">
+            <div class="player-left">
+              <span class="color-dot" style="background:${p.color}"></span>
+              <span>${escapeHtml(p.name)}${p.uid === myUid ? "（あなた）" : ""}</span>
+            </div>
+            ${p.uid === d.hostId ? '<span class="tag tag-host">ホスト</span>' : ""}
+          </div>
+        `).join("");
+        $("host-controls-lobby").classList.toggle("hidden", !isHost);
+        $("guest-wait-lobby").classList.toggle("hidden", isHost);
+      }
+
+      if (d.phase === "theme") {
+        $("display-round-info").textContent = `第${d.round}回戦：お題確認`;
+        showView("view-theme");
+        $("theme-genre").textContent = d.genre;
+        const isFake = d.fakeUid === myUid;
+        const box = $("secret-card");
+        box.className = "secret-box " + (isFake ? "secret-fake" : "secret-artist");
+        $("secret-role-label").textContent = isFake ? "あなたは…" : "あなたは「芸術家」です";
+        $("secret-word").textContent = isFake ? "エセ芸術家！" : d.theme;
+        $("secret-hint").textContent = isFake
+          ? "他の人の線を見てお題を推測し、バレないように1筆ずつ描きましょう！"
+          : "お題がエセ芸術家にバレないように、でも仲間には伝わるように1筆描きましょう。";
+
+        if (me) {
+          $("my-color-dot").style.background = me.color;
+          $("my-name-in-theme").textContent = me.name;
+        }
+        $("host-controls-theme").classList.toggle("hidden", !isHost);
+        $("guest-wait-theme").classList.toggle("hidden", isHost);
+      }
+
+      if (d.phase === "drawing") {
+        const order = d.turnOrder || [];
+        const currentLap = Math.floor(d.currentTurnIndex / order.length) + 1;
+        const currentUid = order[d.currentTurnIndex % order.length];
+        const currentPlayer = players.find((p) => p.uid === currentUid);
+        const isMyTurn = currentUid === myUid;
+
+        $("display-round-info").textContent = `第${d.round}回戦：${currentLap}/2周目`;
+        showView("view-drawing");
+        $("draw-genre").textContent = d.genre;
+        $("draw-my-theme").textContent = d.fakeUid === myUid ? "？（エセ）" : d.theme;
+
+        const banner = $("turn-banner");
+        if (isMyTurn) {
+          banner.className = "turn-banner turn-mine";
+          banner.textContent = `✏️ あなたのターン！（${currentLap}周目）一筆描いてください`;
+        } else {
+          banner.className = "turn-banner turn-other";
+          banner.textContent = `⏳ ${currentPlayer ? currentPlayer.name : "相手"} さんが描いています…（${currentLap}周目）`;
+        }
+
+        $("draw-controls-mine").classList.toggle("hidden", !isMyTurn);
+        $("host-controls-drawing").classList.toggle("hidden", !isHost);
+
+        $("draw-players-strip").innerHTML = order.map((uid, idx) => {
+          const p = players.find((x) => x.uid === uid);
+          if (!p) return "";
+          const active = uid === currentUid;
+          return `
+            <div class="player-item" style="${active ? "border-color:#eab308; background:#fefce8;" : ""}">
+              <div class="player-left">
+                <span style="font-size:0.8rem; color:#6b7280; width:16px;">${idx + 1}.</span>
+                <span class="color-dot" style="background:${p.color}"></span>
+                <span>${escapeHtml(p.name)}${p.uid === myUid ? "（あなた）" : ""}</span>
+              </div>
+              ${active ? '<span class="tag tag-turn">描き中</span>' : ""}
+            </div>
+          `;
+        }).join("");
+
+        redrawAllCanvases();
+      }
+
+      if (d.phase === "voting" || d.phase === "result") {
+        $("display-round-info").textContent = `第${d.round}回戦：${d.phase === "voting" ? "投票" : "結果"}`;
+        showView(d.phase === "voting" ? "view-voting" : "view-result");
+        renderVotingOrResult();
+        redrawAllCanvases();
+      }
+    }
+
+    function renderVotingOrResult() {
+      const d = currentRoomData;
+      if (!d) return;
+      const players = d.players || [];
+      const isHost = d.hostId === myUid;
+
+      if (d.phase === "voting") {
+        $("vote-genre").textContent = d.genre;
+        $("vote-progress").textContent = `${Object.keys(currentVotes).length} / ${players.length}`;
+        const myVote = currentVotes[myUid] || "";
+
+        $("vote-list").innerHTML = players
+          .filter((p) => p.uid !== myUid)
+          .map((p) => `
+            <button class="vote-btn ${myVote === p.uid ? "selected" : ""}" data-uid="${p.uid}">
+              <span class="player-left">
+                <span class="color-dot" style="background:${p.color}"></span>
+                <strong>${escapeHtml(p.name)}</strong>
+              </span>
+              <span>${myVote === p.uid ? "✅ 投票中" : "投票"}</span>
+            </button>
+          `).join("");
+
+        document.querySelectorAll(".vote-btn").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const targetUid = btn.getAttribute("data-uid");
+            await setDoc(doc(db, "fake_artist_rooms", currentRoomId, "votes", myUid), {
+              targetUid,
+              updatedAt: serverTimestamp()
+            });
+          });
+        });
+
+        $("host-controls-voting").classList.toggle("hidden", !isHost);
+      }
+
+      if (d.phase === "result") {
+        const counts = {};
+        players.forEach((p) => (counts[p.uid] = 0));
+        Object.values(currentVotes).forEach((tUid) => {
+          if (counts[tUid] !== undefined) counts[tUid]++;
+        });
+
+        let maxVote = 0;
+        Object.values(counts).forEach((c) => { if (c > maxVote) maxVote = c; });
+        const topUids = Object.keys(counts).filter((uid) => counts[uid] === maxVote && maxVote > 0);
+        const caught = topUids.includes(d.fakeUid);
+        const fakePlayer = players.find((p) => p.uid === d.fakeUid);
+
+        $("result-summary").innerHTML = `
+          <div style="font-size:0.9rem; color:#6b7280;">ジャンル：${escapeHtml(d.genre)} ／ お題</div>
+          <div style="font-size:1.7rem; font-weight:900; margin:4px 0;">${escapeHtml(d.theme)}</div>
+          <div style="margin:8px 0; font-size:1rem;">
+            エセ芸術家は <strong style="color:${fakePlayer ? fakePlayer.color : "#e11d48"};">${fakePlayer ? escapeHtml(fakePlayer.name) : "?"}</strong> さん！
+          </div>
+          <div style="font-weight:800; color:${caught ? "#059669" : "#e11d48"};">
+            ${caught
+              ? "多数決で指名成功！（エセがお題を言い当てたら逆転勝ち！）"
+              : "エセ芸術家の逃げ切り勝ち！"}
+          </div>
+        `;
+
+        $("result-votes").innerHTML = players
+          .sort((a, b) => (counts[b.uid] || 0) - (counts[a.uid] || 0))
+          .map((p) => `
+            <div class="player-item">
+              <div class="player-left">
+                <span class="color-dot" style="background:${p.color}"></span>
+                <span>${escapeHtml(p.name)}</span>
+                ${p.uid === d.fakeUid ? '<span class="tag tag-turn">エセ</span>' : ""}
+              </div>
+              <strong>${counts[p.uid] || 0} 票</strong>
+            </div>
+          `).join("");
+
+        $("host-controls-result").classList.toggle("hidden", !isHost);
+      }
+    }
+
+    // キャンバス描画・一筆入力処理（正規化座標 0..1）
+    const drawCanvas = $("draw-canvas");
+
+    function drawStrokeOnCtx(ctx, points, color, widthPx) {
+      if (!points || points.length < 2) return;
+      const w = ctx.canvas.width;
+      const h = ctx.canvas.height;
+      ctx.save();
+      ctx.strokeStyle = color || "#111";
+      ctx.lineWidth = widthPx;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.beginPath();
+      ctx.moveTo(points[0].x * w, points[0].y * h);
+      for (let i = 1; i < points.length; i++) {
+        ctx.lineTo(points[i].x * w, points[i].y * h);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function renderCanvasById(canvasId, includeDraft) {
+      const canvas = $(canvasId);
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      currentStrokes.forEach((s) => {
+        drawStrokeOnCtx(ctx, s.points, s.color, 7);
+      });
+
+      if (includeDraft && draftPoints.length >= 2 && currentRoomData) {
+        const me = (currentRoomData.players || []).find((p) => p.uid === myUid);
+        drawStrokeOnCtx(ctx, draftPoints, me ? me.color : "#e11d48", 7);
+      }
+    }
+
+    function redrawAllCanvases() {
+      renderCanvasById("draw-canvas", true);
+      renderCanvasById("vote-canvas", false);
+      renderCanvasById("result-canvas", false);
+    }
+
+    function getNormalizedPoint(evt, canvas) {
+      const rect = canvas.getBoundingClientRect();
+      const x = Math.max(0, Math.min(1, (evt.clientX - rect.left) / rect.width));
+      const y = Math.max(0, Math.min(1, (evt.clientY - rect.top) / rect.height));
+      return { x: Number(x.toFixed(4)), y: Number(y.toFixed(4)) };
+    }
+
+    function isMyTurnNow() {
+      if (!currentRoomData || currentRoomData.phase !== "drawing") return false;
+      const order = currentRoomData.turnOrder || [];
+      const currentUid = order[currentRoomData.currentTurnIndex % order.length];
+      return currentUid === myUid;
+    }
+
+    drawCanvas.addEventListener("pointerdown", (e) => {
+      if (!isMyTurnNow()) return;
+      if (draftPoints.length >= 2) return;
+      e.preventDefault();
+      drawCanvas.setPointerCapture(e.pointerId);
+      isDrawing = true;
+      draftPoints = [getNormalizedPoint(e, drawCanvas)];
+    });
+
+    drawCanvas.addEventListener("pointermove", (e) => {
+      if (!isDrawing) return;
+      e.preventDefault();
+      const pt = getNormalizedPoint(e, drawCanvas);
+      const last = draftPoints[draftPoints.length - 1];
+      const dist = Math.hypot(pt.x - last.x, pt.y - last.y);
+      if (dist > 0.008) {
+        draftPoints.push(pt);
+        redrawAllCanvases();
+      }
+    });
+
+    drawCanvas.addEventListener("pointerup", () => {
+      if (!isDrawing) return;
+      isDrawing = false;
+      if (draftPoints.length >= 2) {
+        $("btn-undo-stroke").disabled = false;
+        $("btn-submit-stroke").disabled = false;
+      } else {
+        draftPoints = [];
+      }
+    });
+
+    $("btn-undo-stroke").addEventListener("click", () => {
+      draftPoints = [];
+      $("btn-undo-stroke").disabled = true;
+      $("btn-submit-stroke").disabled = true;
+      redrawAllCanvases();
+    });
+
+    $("btn-submit-stroke").addEventListener("click", async () => {
+      if (!isMyTurnNow() || draftPoints.length < 2) return;
+      $("btn-undo-stroke").disabled = true;
+      $("btn-submit-stroke").disabled = true;
+      try {
+        const me = (currentRoomData.players || []).find((p) => p.uid === myUid);
+        const seq = currentRoomData.currentTurnIndex;
+        await addDoc(collection(db, "fake_artist_rooms", currentRoomId, "strokes"), {
+          uid: myUid,
+          color: me ? me.color : "#111",
+          points: draftPoints,
+          seq,
+          createdAt: serverTimestamp()
+        });
+
+        draftPoints = [];
+        const nextIdx = currentRoomData.currentTurnIndex + 1;
+        if (nextIdx >= currentRoomData.totalTurns) {
+          await updateDoc(doc(db, "fake_artist_rooms", currentRoomId), { phase: "voting" });
+        } else {
+          await updateDoc(doc(db, "fake_artist_rooms", currentRoomId), { currentTurnIndex: nextIdx });
+        }
+      } catch (e) {
+        showError("送信に失敗しました: " + e.message);
+        $("btn-undo-stroke").disabled = false;
+        $("btn-submit-stroke").disabled = false;
+      }
+    });
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+  </script>
+</body>
+</html>
