@@ -54,6 +54,76 @@
       padding: 16px;
       box-shadow: 0 2px 10px rgba(0,0,0,0.04);
     }
+    .invite-card {
+      background: #fffbeb;
+      border: 1.5px dashed #f59e0b;
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    }
+    .invite-title {
+      margin: 0 0 10px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: #92400e;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .invite-grid {
+      display: flex;
+      gap: 12px;
+      align-items: stretch;
+    }
+    .qr-box {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      width: 124px;
+    }
+    .qr-box img {
+      width: 104px;
+      height: 104px;
+      display: block;
+    }
+    .qr-caption {
+      font-size: 0.68rem;
+      color: var(--muted);
+      margin-top: 4px;
+      text-align: center;
+    }
+    .invite-actions {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .invite-url-text {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 0.72rem;
+      color: #374151;
+      word-break: break-all;
+      line-height: 1.35;
+    }
+    .btn-mini {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-top: 0;
+    }
     .hidden { display: none !important; }
     label {
       display: block;
@@ -85,6 +155,7 @@
     .btn-primary { background: var(--accent); color: #fff; margin-top: 10px; }
     .btn-primary:hover:not(:disabled) { background: var(--accent-dark); }
     .btn-secondary { background: #1f2937; color: #fff; margin-top: 8px; }
+    .btn-line { background: #06c755; color: #fff; }
     .btn-outline {
       background: #fff;
       color: var(--ink);
@@ -296,37 +367,55 @@
     </div>
 
     <!-- ② ロビー画面 -->
-    <section id="view-lobby" class="card hidden">
-      <h2 style="margin:0 0 6px; font-size:1.05rem;">参加メンバー（<span id="player-count">0</span>人）</h2>
-      <div id="lobby-players" class="player-list"></div>
-
-      <div id="host-controls-lobby" class="hidden">
-        <hr class="divider" />
-        <label for="select-genre">お題ジャンル（おまかせ可）</label>
-        <select id="select-genre">
-          <option value="ALL">おまかせ（全ジャンルからランダム）</option>
-          <option value="日光">日光（ご当地）</option>
-          <option value="栃木県">栃木県（ご当地）</option>
-          <option value="動物">動物</option>
-          <option value="食べ物">食べ物</option>
-          <option value="乗り物">乗り物</option>
-          <option value="日用品・家電">日用品・家電</option>
-          <option value="スポーツ・遊び">スポーツ・遊び</option>
-          <option value="自然・場所">自然・場所</option>
-          <option value="行事・季節・仕事">行事・季節・仕事</option>
-        </select>
-
-        <label for="select-judge-mode">エセ芸術家の当て方</label>
-        <select id="select-judge-mode">
-          <option value="point">指さし（いっせーの！方式）</option>
-          <option value="vote">アプリで投票方式</option>
-        </select>
-
-        <button id="btn-start-game" class="btn-primary">ゲームスタート！（3人以上推奨）</button>
+    <section id="view-lobby" class="hidden" style="display:flex; flex-direction:column; gap:12px;">
+      <!-- 友達を招待（QRコード・URL）カード：ロビーでマスターに表示 -->
+      <div id="invite-card" class="invite-card hidden">
+        <div class="invite-title">🔗 友達を招待（QRコード・URL）</div>
+        <div class="invite-grid">
+          <div class="qr-box">
+            <img id="invite-qr-img" alt="招待QRコード" />
+            <div class="qr-caption">スマホで読み取り</div>
+          </div>
+          <div class="invite-actions">
+            <div id="invite-url-text" class="invite-url-text">---</div>
+            <button id="btn-copy-url" class="btn-outline btn-mini">🔗 URLをコピー</button>
+            <button id="btn-share-line" class="btn-line btn-mini">💬 LINE・SNSで送る</button>
+          </div>
+        </div>
       </div>
 
-      <p id="guest-wait-lobby" class="mini-note hidden">マスターがゲームを開始するのを待っています…</p>
-      <button id="btn-leave-room" class="btn-outline">退出する</button>
+      <div class="card">
+        <h2 style="margin:0 0 6px; font-size:1.05rem;">参加メンバー（<span id="player-count">0</span>人）</h2>
+        <div id="lobby-players" class="player-list"></div>
+
+        <div id="host-controls-lobby" class="hidden">
+          <hr class="divider" />
+          <label for="select-genre">お題ジャンル（おまかせ可）</label>
+          <select id="select-genre">
+            <option value="ALL">おまかせ（全ジャンルからランダム）</option>
+            <option value="日光">日光（ご当地）</option>
+            <option value="栃木県">栃木県（ご当地）</option>
+            <option value="動物">動物</option>
+            <option value="食べ物">食べ物</option>
+            <option value="乗り物">乗り物</option>
+            <option value="日用品・家電">日用品・家電</option>
+            <option value="スポーツ・遊び">スポーツ・遊び</option>
+            <option value="自然・場所">自然・場所</option>
+            <option value="行事・季節・仕事">行事・季節・仕事</option>
+          </select>
+
+          <label for="select-judge-mode">エセ芸術家の当て方</label>
+          <select id="select-judge-mode">
+            <option value="point">指さし（いっせーの！方式）</option>
+            <option value="vote">アプリで投票方式</option>
+          </select>
+
+          <button id="btn-start-game" class="btn-primary">ゲームスタート！（3人以上推奨）</button>
+        </div>
+
+        <p id="guest-wait-lobby" class="mini-note hidden">マスターがゲームを開始するのを待っています…</p>
+        <button id="btn-leave-room" class="btn-outline">退出する</button>
+      </div>
     </section>
 
     <!-- ③ 役職・お題確認画面 -->
@@ -396,7 +485,6 @@
         <span id="vote-progress-wrap"> ／ 投票状況：<strong id="vote-progress">0/0</strong></span>
       </div>
 
-      <!-- 指さしいっせーの方式 -->
       <div id="pointing-mode-panel" class="result-box hidden">
         <div style="font-size:1.15rem; font-weight:900; color:var(--accent);">👆 いっせーの！で指さし</div>
         <p class="mini-note" style="margin:6px 0 0;">
@@ -405,7 +493,6 @@
         </p>
       </div>
 
-      <!-- アプリ投票方式 -->
       <div id="vote-list" class="vote-grid"></div>
 
       <div id="host-controls-voting" class="hidden">
@@ -456,7 +543,7 @@
       orderBy
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    // マスター（そえた）専用パスコード（部屋作成時のみ使用）
+    // マスター（そえた）専用パスコード
     const MASTER_PASSCODE = "soeta";
 
     // Firebase接続設定（quiz-c6e40）
@@ -481,7 +568,6 @@
       "#ea580c", "#0891b2", "#ca8a04", "#4b5563"
     ];
 
-    // フォールバック用内蔵お題（themes.json読み込み成功時は自動で上書き）
     let THEME_BANK = [
       { genre: "日光", word: "華厳の滝" },
       { genre: "日光", word: "眠り猫" },
@@ -507,7 +593,6 @@
     }
     loadExternalThemes();
 
-    // 状態変数
     let myUid = null;
     let currentRoomId = null;
     let currentRoomData = null;
@@ -521,6 +606,19 @@
     let draftPoints = [];
 
     const $ = (id) => document.getElementById(id);
+
+    // 招待URLの生成ヘルパー
+    function getInviteUrl(roomCode) {
+      const base = window.location.origin + window.location.pathname;
+      return `${base}?room=${encodeURIComponent(roomCode)}`;
+    }
+
+    // URLパラメータ (?room=XXXX) があれば自動でルームコード欄に入力
+    const urlParams = new URLSearchParams(window.location.search);
+    const paramRoom = urlParams.get("room");
+    if (paramRoom && /^\d{4}$/.test(paramRoom)) {
+      $("input-room-code").value = paramRoom;
+    }
 
     // 以前のニックネームを復元
     const savedName = localStorage.getItem(STORAGE_KEY_NAME);
@@ -557,13 +655,51 @@
       return a;
     }
 
-    // 匿名認証＆自動復帰
+    // URLコピー＆LINE/SNS共有ボタン
+    $("btn-copy-url").addEventListener("click", async () => {
+      if (!currentRoomId) return;
+      const url = getInviteUrl(currentRoomId);
+      try {
+        await navigator.clipboard.writeText(url);
+      } catch {
+        const tmp = document.createElement("textarea");
+        tmp.value = url;
+        document.body.appendChild(tmp);
+        tmp.select();
+        document.execCommand("copy");
+        document.body.removeChild(tmp);
+      }
+      const btn = $("btn-copy-url");
+      btn.textContent = "✅ コピーしました！";
+      setTimeout(() => { btn.textContent = "🔗 URLをコピー"; }, 1800);
+    });
+
+    $("btn-share-line").addEventListener("click", async () => {
+      if (!currentRoomId) return;
+      const url = getInviteUrl(currentRoomId);
+      const text = `『エセ芸術家 日光へ行く』に参加してね！\nルームコード：${currentRoomId}\n${url}`;
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: "エセ芸術家 日光へ行く", text, url });
+          return;
+        } catch (e) {
+          // キャンセル時などは何もしない
+          if (e && e.name === "AbortError") return;
+        }
+      }
+      // Web Share API非対応ブラウザはLINEの共有URLを開く
+      window.open(`https://line.me/R/msg/text/?${encodeURIComponent(text)}`, "_blank");
+    });
+
+    // 匿名認証＆自動復帰（?room= 指定がある場合はそちらを優先）
     signInAnonymously(auth).catch((err) => {
       showError("認証に失敗しました: " + err.message);
     });
     onAuthStateChanged(auth, async (user) => {
       if (!user) return;
       myUid = user.uid;
+
+      if (paramRoom && /^\d{4}$/.test(paramRoom)) return;
 
       const savedRoom = localStorage.getItem(STORAGE_KEY_ROOM);
       if (savedRoom && !currentRoomId) {
@@ -580,7 +716,7 @@
       }
     });
 
-    // 手動更新ボタン（リロードせずに最新状態を再取得）
+    // 手動更新ボタン
     $("btn-manual-refresh").addEventListener("click", async () => {
       if (!currentRoomId) return;
       const btn = $("btn-manual-refresh");
@@ -704,6 +840,12 @@
       localStorage.setItem(STORAGE_KEY_ROOM, code);
       $("display-room-code").textContent = code;
 
+      // 招待URLとQRコードを更新
+      const inviteUrl = getInviteUrl(code);
+      $("invite-url-text").textContent = inviteUrl;
+      $("invite-qr-img").src =
+        `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(inviteUrl)}`;
+
       unsubRoom = onSnapshot(doc(db, "fake_artist_rooms", code), (snap) => {
         if (!snap.exists()) {
           showError("部屋が削除されました。");
@@ -755,7 +897,6 @@
 
     $("btn-leave-room").addEventListener("click", leaveRoom);
 
-    // ラウンド開始
     async function startNewRound() {
       if (!currentRoomData || currentRoomData.hostId !== myUid) return;
       showError("");
@@ -833,7 +974,6 @@
       }
     });
 
-    // エセの正体だけ先に発表（お題は伏せたまま）
     $("btn-reveal-result").addEventListener("click", async () => {
       if (!currentRoomData || currentRoomData.hostId !== myUid) return;
       await updateDoc(doc(db, "fake_artist_rooms", currentRoomId), {
@@ -852,6 +992,7 @@
       if (d.phase === "lobby") {
         $("display-round-info").textContent = "ロビー待機中";
         showView("view-lobby");
+        $("invite-card").classList.toggle("hidden", !isHost);
         $("player-count").textContent = players.length;
         $("lobby-players").innerHTML = players.map((p) => `
           <div class="player-item">
@@ -1065,7 +1206,6 @@
       }
     }
 
-    // キャンバス描画・一筆入力処理
     const drawCanvas = $("draw-canvas");
 
     function drawStrokeOnCtx(ctx, points, color, widthPx) {
